@@ -1,0 +1,17 @@
+## Interface: 16001
+## Title: Slopcraft
+## Notes: Scans the Auction House on request and ranks crafting recipes by profit, per profession. © raein@systhors.com [Slopfury Industries, EU PvP], and |cffffffffClaude Fable 5.2|r
+## Author: raein@systhors.com [Slopfury Industries, EU PvP], and Claude Fable 5.2
+## Version: 0.1.0
+## SavedVariables: SlopcraftDB
+
+core.lua
+data_recipes.lua
+data_vendor.lua
+recipes.lua
+history.lua
+scan.lua
+profit.lua
+farm.lua
+tooltip.lua
+ui.lua

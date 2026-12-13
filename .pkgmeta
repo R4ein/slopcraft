@@ -1,0 +1,6 @@
+package-as: slopcraft
+
+ignore:
+  - tools
+  - .gitignore
+  - .gitattributes
