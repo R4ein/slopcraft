@@ -15,14 +15,24 @@ local MIN_SESSION = 60             -- seconds; shorter sessions are thrown away
 
 local bags          -- [itemID] = count at the last look, nil until a baseline exists
 local lastMoney
-local busy = 0      -- how many "items change hands" windows are open
+local open = {}     -- [window kind] = true while a window where items change hands is open
+local settleUntil = 0   -- gear is being swapped: wait for bags and equipment to agree
+local bagsDeferred = false
 local graceUntil = 0
 local resumedAt     -- GetTime() when the running session was started or resumed
 
 local function Active() return ns.db.farm.active end
 
+-- Everything you carry: bags plus worn equipment, so that taking gear off (or
+-- putting it on) is not mistaken for loot gained or lost.
 local function ReadBags()
     local counts = {}
+    if GetInventoryItemID then
+        for slot = 0, 19 do
+            local id = GetInventoryItemID("player", slot)
+            if id and not ns.IsSecret(id) then counts[id] = (counts[id] or 0) + 1 end
+        end
+    end
     if not (C_Container and C_Container.GetContainerNumSlots and C_Container.GetContainerItemInfo) then
         return counts
     end
@@ -48,7 +58,7 @@ local function ReadMoney()
 end
 
 local function Trading()
-    return busy > 0 or GetTime() < graceUntil
+    return next(open) ~= nil or GetTime() < graceUntil
 end
 
 local function Elapsed(session)
@@ -104,6 +114,18 @@ end
 
 local function OnBags()
     if not ns.db or not bags then return end
+    -- Mid gear swap the item can be in neither place for a moment: look again
+    -- once it has settled, against the unchanged baseline.
+    if GetTime() < settleUntil then
+        if not bagsDeferred then
+            bagsDeferred = true
+            C_Timer.After(0.6, function()
+                bagsDeferred = false
+                OnBags()
+            end)
+        end
+        return
+    end
     local now = ReadBags()
     local session = Active()
     if session and not Trading() then
@@ -138,6 +160,10 @@ local function OnMoney()
 end
 
 ns.On("BAG_UPDATE_DELAYED", OnBags)
+ns.On("PLAYER_EQUIPMENT_CHANGED", function()
+    settleUntil = GetTime() + 0.5
+    OnBags()
+end)
 ns.On("PLAYER_MONEY", OnMoney)
 
 -- Bags are not fully loaded at login. Take the baseline a moment later, and
@@ -150,9 +176,7 @@ ns.On("PLAYER_ENTERING_WORLD", function()
     end)
 end)
 
-local function Open() busy = busy + 1 end
 local function Close()
-    busy = math.max(0, busy - 1)
     graceUntil = GetTime() + 1.5  -- the last bag update can arrive after the window closed
 end
 for _, pair in ipairs({
@@ -160,8 +184,13 @@ for _, pair in ipairs({
     { "BANKFRAME_OPENED", "BANKFRAME_CLOSED" }, { "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED" },
     { "TRADE_SHOW", "TRADE_CLOSED" },
 }) do
-    ns.On(pair[1], Open)
-    ns.On(pair[2], Close)
+    -- A flag per window kind: these events can fire twice, and a counter would get stuck.
+    local kind = pair[1]
+    ns.On(pair[1], function() open[kind] = true end)
+    ns.On(pair[2], function()
+        open[kind] = nil
+        Close()
+    end)
 end
 
 ---------------------------------------------------------------------------

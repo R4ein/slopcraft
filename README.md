@@ -39,6 +39,7 @@ Rules it follows:
 - Anything bought, sold, mailed, banked or traded during a session is ignored (items and money).
 - Items you use up or destroy are taken out of the haul again; smelting ore leaves you with bars, and the bars are what counts.
 - Items with no Auction House listing count at vendor price.
+- Worn equipment counts as carried, so swapping gear during a session is not loot.
 - Only time in game counts; a running session survives `/reload` and relogging.
 - One rare item with a single silly listing can inflate a session. Check the breakdown.
 
@@ -67,8 +68,8 @@ Rules it follows:
 - **Reagent cost** is the cheapest of: vendor price, lowest Auction House listing, or crafting the reagent yourself (followed three levels deep). Crafting only counts for recipes the game listed in one of your own profession windows, so open those once; `/sc subcraft off` disables it. The tooltip shows which was used.
 - **Profit** = sale price x quantity made x (1 - cut) - reagent cost.
 - Recipes with a missing price are not given a number; they show what is missing instead.
-- **Master Chef** (legacy talent, 10% chance per point to make a cooking product twice): cooking recipes count the average yield, so 5 points make a recipe that yields 1 count as 1.5. The points are read from your talents; if the game will not say, 49% is assumed. Override with the button or `/sc chef`.
-- **Incomplete scans:** when the server stops answering, the scan retries a few times, then saves what it has and says so. The most expensive items are missing from such a snapshot; scan again.
+- **Master Chef** (legacy talent, 10% chance per point to make a cooking product twice): cooking recipes count the average yield, so 5 points make a recipe that yields 1 count as 1.5. The points are read from your talents; if the game will not say, the bonus stays off until you set it with the button or `/sc chef <percent>`.
+- **Incomplete scans:** when the server stops answering, the scan retries a few times, then saves what it has and says so. Items it did not reach (the most expensive ones) keep their price from the previous snapshot; scan again for fresh ones.
 
 ## Limits
 

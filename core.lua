@@ -3,7 +3,7 @@
 
 local ADDON, ns = ...
 
-ns.VERSION = "0.1.0"
+ns.VERSION = "0.1.1"
 
 local issecret = issecretvalue
 
@@ -18,10 +18,10 @@ function ns.Print(msg)
     print("|cff33ff99Slopcraft|r: " .. tostring(msg))
 end
 
--- The game's own coin icons, sized to the text they sit in (height 0 = font height).
 -- Shown at the bottom of the window. \194\169 is the copyright sign in UTF-8.
 ns.CREDITS = "\194\169 raein@systhors.com [Slopfury Industries, EU PvP], and |cffffffffClaude Fable 5.2|r"
 
+-- The game's own coin icons, sized to the text they sit in (height 0 = font height).
 local GOLD = "|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t"
 local SILVER = "|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t"
 local COPPER = "|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t"

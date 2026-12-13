@@ -40,7 +40,6 @@ local COOKING = 185
 -- Where the talent sits in the client's talent tables (build 1.60.1.71346).
 local CHEF_SYSTEM, CHEF_TREE, CHEF_NODE = 45, 1187, 110289
 local CHEF_PER_POINT = 0.10
-local CHEF_UNKNOWN = 0.49   -- used when the game will not say how many points are spent
 
 -- Points spent in Master Chef, or nil when the game gives no answer.
 local function ChefRank()
@@ -71,7 +70,8 @@ function ns.ChefChance()
     if type(setting) == "number" then return setting, "set by hand" end
     local rank = ChefRank()
     if rank then return rank * CHEF_PER_POINT, rank .. (rank == 1 and " point" or " points") end
-    return CHEF_UNKNOWN, "points unknown"
+    -- No answer from the game: assume no talent rather than inflate cooking profits.
+    return 0, "points unknown, set it by hand"
 end
 
 local chefMult = 1    -- 1 + chance, for the calculation pass in progress

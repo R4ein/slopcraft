@@ -7,7 +7,7 @@
 
 local _, ns = ...
 
-local STALL_TIMEOUT = 20      -- seconds without any answer before giving up
+local STALL_TIMEOUT = 26      -- seconds without any answer before giving up; leaves 8 s after the last retry
 local REPLICATE_CHUNK = 2000  -- full-dump rows read per frame
 local RETRY_AFTER = 6         -- seconds of silence before asking for the next page again
 local MAX_RETRIES = 3
@@ -30,6 +30,8 @@ local function Log(fmt, ...)
     log[#log + 1] = string.format("%s +%.1fs ", date("%H:%M:%S"), at) .. string.format(fmt, ...)
     while #log > LOG_LINES do table.remove(log, 1) end
 end
+
+ns.Log = Log
 
 local function SetButtonText(text)
     if scanButton then scanButton:SetText(text) end
@@ -64,13 +66,29 @@ local function Save(prices, qty, count, skipped, partial)
         time = time(), count = count, partial = partial or nil, prices = prices, qty = qty,
     }
     -- Fold the difference to the previous scan into the price/sales history.
-    ns.RecordSnapshot(bucket, ns.db.snapshots[bucket], snapshot)
+    local previous = ns.db.snapshots[bucket]
+    ns.RecordSnapshot(bucket, previous, snapshot)
+    -- An incomplete scan is cheapest-first, so the expensive items are missing.
+    -- Keep their prices from the previous snapshot instead of losing them.
+    local carried = 0
+    if partial and previous then
+        for id, price in pairs(previous.prices) do
+            if not prices[id] then
+                prices[id] = price
+                qty[id] = previous.qty[id]
+                carried = carried + 1
+            end
+        end
+        snapshot.count = count + carried
+        Log("SAVE: kept %d older prices from the previous snapshot", carried)
+    end
     ns.db.snapshots[bucket] = snapshot
     ns.Invalidate()
     ns.Print(string.format("scan done: %d items in %.0f s%s%s. /sc to see the results.",
         count, took,
         skipped > 0 and (", " .. skipped .. " rows skipped") or "",
-        partial and ", INCOMPLETE (the server stopped answering; the most expensive items are missing, scan again)" or ""))
+        partial and string.format(", INCOMPLETE (the server stopped answering; %s, scan again)",
+            carried > 0 and (carried .. " items keep their older price") or "the most expensive items are missing") or ""))
 end
 
 ---------------------------------------------------------------------------

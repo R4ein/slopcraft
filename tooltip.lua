@@ -7,6 +7,7 @@
 local _, ns = ...
 
 local LABEL = "|cff33ff99AH|r"
+local reported = {}  -- tooltip errors already written to the debug log
 
 local function Age(seconds)
     if seconds < 5400 then return math.max(1, math.floor(seconds / 60 + 0.5)) .. " min ago" end
@@ -67,7 +68,11 @@ if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, data)
         if type(data) ~= "table" then return end
         local ok, err = pcall(AddPrice, tooltip, data.id)
-        if not ok and ns.db and ns.db.debug then ns.Print("tooltip: " .. tostring(err)) end
+        -- Errors go to the debug log (/sc debug), once each, never to chat.
+        if not ok and ns.Log and not reported[tostring(err)] then
+            reported[tostring(err)] = true
+            ns.Log("TOOLTIP: %s", tostring(err))
+        end
     end)
 else
     local function OnItem(tooltip)

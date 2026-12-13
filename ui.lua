@@ -21,7 +21,10 @@ local COLUMNS = {
 }
 
 -- Room for the "no price: ..." message: the profit column plus the sale column left of it.
-local WIDE_STATUS = 94 + 104
+local WIDE_STATUS = 0
+for _, column in ipairs(COLUMNS) do
+    if column[1] == "profit" or column[1] == "sale" then WIDE_STATUS = WIDE_STATUS + column[3] end
+end
 
 local FARM = "farm"  -- value of selectedProf while the farm sessions list is shown
 
@@ -590,7 +593,7 @@ local function CreateWindow()
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:SetText("Master Chef talent")
         GameTooltip:AddLine("Chance that a cooking recipe makes its product twice. Cooking profits count the average yield.", 1, 1, 1, true)
-        GameTooltip:AddLine("auto: 10% per talent point, read from your talents (now: " .. (self.why or "?") .. "); 49% if the game will not say.", 1, 1, 1, true)
+        GameTooltip:AddLine("auto: 10% per talent point, read from your talents (now: " .. (self.why or "?") .. "); off if the game will not say.", 1, 1, 1, true)
         GameTooltip:AddLine("Click to step through auto, off, 10% ... 50%. Any other value: /sc chef <percent>.", 0.6, 0.6, 0.6, true)
         GameTooltip:Show()
     end)
