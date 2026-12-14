@@ -7,9 +7,22 @@ what the product sells for, minus the auction house cut, minus the cheapest way 
 
 The addon only reads. It never buys, bids, posts or cancels, and it scans only when you ask.
 
+## Features
+
+- **Crafting profit per profession**: cost of reagents (vendor, Auction House or crafted, whichever is cheapest), sale price, vendor price, profit, margin, units listed and units sold per day, in a sortable, searchable window.
+- **All professions bundled**: about 2,500 recipes ship with the addon, so you can check professions none of your characters have.
+- **One-click Auction House scan**, started only by you. No background scanning.
+- **Scan history**: usual price and a sold-per-day estimate for every item, built up from your own scans.
+- **Farm sessions**: record what you farmed and see what each farm is worth per hour at today's prices.
+- **Tooltip prices**: last scanned Auction House price on every item tooltip.
+- **Master Chef** legacy talent support for cooking yields.
+- No libraries, no dependencies, no network access. Everything stays in your own saved variables file.
+
 ## Install
 
-Copy this folder to `World of Warcraft\_forever_\Interface\AddOns\slopcraft` (the folder name must stay `slopcraft`), then restart the game or `/reload`. The `tools` folder is not needed in game.
+With the CurseForge app: install Slopcraft for World of Warcraft: Forever and restart the game.
+
+By hand: unpack the release zip so that the files end up in `World of Warcraft\_forever_\Interface\AddOns\slopcraft` (the folder name must be exactly `slopcraft`), then restart the game. The `tools` folder in the source repository is not needed in game.
 
 ## Use
 
@@ -88,3 +101,25 @@ Rules it follows:
 3. `/reload` in game.
 
 Regenerate after a patch that changes recipes. Recipes read from an open profession window always override the bundled ones.
+
+## Compatibility
+
+- World of Warcraft: Forever, client 1.60.1 (Interface 16001). Not tested on any other version of the game.
+- Works in any client language: recipes and prices are matched by ID, item names come from the game. The addon's own text is English only.
+- Standalone. It does not read or need Auctionator, TradeSkillMaster or any other addon.
+
+## Is this allowed?
+
+Slopcraft only reads what the Auction House window already shows you, and only when you click. It does not buy, bid, post, cancel or automate anything, which is what the game's rules forbid. It is free, its code is plain readable Lua, and it shows no advertising.
+
+## Support
+
+Bugs and requests: https://github.com/R4ein/slopcraft/issues. For a scan that gets stuck, run `/sc debug on`, scan again, `/reload`, and attach the last lines of `/sc debug 50`.
+
+## Licence and credits
+
+Slopcraft is free software under the GNU General Public License, version 3; see `LICENSE`.
+
+`data_recipes.lua` and the prices in `data_vendor.lua` are facts (recipe reagents, yields, vendor prices) extracted from the game client's data tables. World of Warcraft and that data belong to Blizzard Entertainment; Slopcraft is not affiliated with or endorsed by Blizzard.
+
+Written by raein@systhors.com [Slopfury Industries, EU PvP] together with Claude Fable 5.2, an AI model by Anthropic.

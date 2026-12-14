@@ -1,5 +1,9 @@
 package-as: slopcraft
 
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
 ignore:
   - tools
   - .gitignore

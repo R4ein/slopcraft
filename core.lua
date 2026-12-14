@@ -3,7 +3,7 @@
 
 local ADDON, ns = ...
 
-ns.VERSION = "0.1.1"
+ns.VERSION = "0.1.2"
 
 local issecret = issecretvalue
 
