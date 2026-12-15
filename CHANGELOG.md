@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- CurseForge project ID in the addon metadata, so the CurseForge app recognises manual installs.
+- README links to the CurseForge page.
+- No changes to how the addon works.
+
 ## 0.2.0
 
 - Auctionator can be used as the price source instead of Slopcraft's own scan; Slopcraft asks once when Auctionator is installed.

@@ -2,7 +2,7 @@
 ## Title: Slopcraft
 ## Notes: Scans the Auction House on request and ranks crafting recipes by profit, per profession. © raein@systhors.com [Slopfury Industries, EU PvP], and |cffffffffClaude Fable 5.2|r
 ## Author: raein@systhors.com [Slopfury Industries, EU PvP], and Claude Fable 5.2
-## Version: 0.2.0
+## Version: 0.2.1
 ## IconTexture: Interface\Icons\INV_Misc_Coin_02
 ## X-License: GPL-3.0
 ## X-Website: https://github.com/R4ein/slopcraft
