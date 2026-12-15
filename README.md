@@ -22,7 +22,7 @@ The addon only reads. It never buys, bids, posts or cancels, and it scans only w
 
 ## Install
 
-With the CurseForge app: install Slopcraft for World of Warcraft: Forever and restart the game.
+With the CurseForge app: install [Slopcraft](https://www.curseforge.com/wow/addons/slopcraft) for World of Warcraft: Forever and restart the game.
 
 By hand: unpack the release zip so that the files end up in `World of Warcraft\_forever_\Interface\AddOns\slopcraft` (the folder name must be exactly `slopcraft`), then restart the game. The `tools` folder in the source repository is not needed in game.
 
@@ -130,7 +130,7 @@ Slopcraft only reads what the Auction House window already shows you, and only w
 
 ## Support
 
-Bugs and requests: https://github.com/R4ein/slopcraft/issues. For a scan that gets stuck, run `/sc debug on`, scan again, `/reload`, and attach the last lines of `/sc debug 50`.
+Bugs and requests: https://github.com/R4ein/slopcraft/issues. Downloads: https://www.curseforge.com/wow/addons/slopcraft or the GitHub releases page. For a scan that gets stuck, run `/sc debug on`, scan again, `/reload`, and attach the last lines of `/sc debug 50`.
 
 ## Licence and credits
 
