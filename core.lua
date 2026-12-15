@@ -3,7 +3,7 @@
 
 local ADDON, ns = ...
 
-ns.VERSION = "0.1.2"
+ns.VERSION = "0.2.0"
 
 local issecret = issecretvalue
 
@@ -121,6 +121,7 @@ local DEFAULTS = {
     known = {},        -- [spellID] = true for recipes one of your characters knows
     filters = { hideIncomplete = true, onlyKnown = false, hideCooldown = false },
     ui = {},
+    minimap = {},      -- minimap button: angle in degrees, hide
 }
 
 local ready = {}
@@ -291,6 +292,11 @@ ns.commands.help = function()
     print("  /sc subcraft on|off - allow costing a reagent as crafted by a recipe from your profession windows")
     print("  /sc chef auto|off|<percent> - Master Chef talent: chance of a double cooking yield")
     print("  /sc debug on|off|clear|<lines> - log what each Auction House scan did, to track down stuck scans")
+    print("  /sc blocked - list actions the game blocked, with the addon and function it blamed")
+    print("  /sc hooks on|off - Auction House search watch, for testing clashes with other addons (needs /reload)")
+    print("  /sc settings - open the settings window (also: right-click the minimap button)")
+    print("  /sc source own|auctionator - where prices come from")
+    print("  /sc minimap on|off - show or hide the minimap button")
     print("  /sc recipes - how many recipes are loaded per profession")
     print("  /sc probe - save a debug dump of the client API")
 end

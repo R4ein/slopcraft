@@ -29,6 +29,7 @@ local function AddPrice(tooltip, itemID)
     if type(itemID) ~= "number" or ns.IsSecret(itemID) then return end
     local snapshot = ns.Snapshot()
     if not snapshot then return end
+    if snapshot.external then return end  -- Auctionator is the source and adds its own tooltip lines
 
     local price = snapshot.prices[itemID]
     local age = Age(time() - snapshot.time)

@@ -83,13 +83,16 @@ local function BuildView()
         SortView()
         return
     end
+    -- If Auctionator gives no quantities, the supply filter cannot apply.
+    local snapshot = ns.Snapshot()
+    local external = snapshot and snapshot.external
     local filters = ns.db.filters
     for _, row in ipairs(ns.Rows()) do
         local keep = selectedProf == nil or row.profID == selectedProf
         if keep and filters.hideIncomplete and row.status ~= "ok" then keep = false end
         if keep and filters.onlyKnown and not ns.db.known[row.recipe.spell] then keep = false end
         if keep and filters.hideCooldown and row.recipe.cd then keep = false end
-        if keep and row.status == "ok" and row.supply < ns.db.minSupply then keep = false end
+        if keep and row.status == "ok" and not (external and not snapshot.qtyWorks) and row.supply < ns.db.minSupply then keep = false end
         if keep and searchText ~= "" then
             -- Names not loaded yet are requested here, so they can match once they arrive.
             local name = string.lower(ns.RowName(row))
@@ -257,7 +260,7 @@ local function DrawChrome()
     local snapshot = ns.Snapshot()
     if farming then
         infoText:SetText(string.format("Your farm sessions, valued at today's prices (snapshot: %s)  |  right-click a session to delete it",
-            snapshot and Age(time() - snapshot.time) or "none, vendor prices only"))
+            snapshot and (snapshot.external or Age(time() - snapshot.time)) or "none, vendor prices only"))
         emptyText:SetText("No farm sessions yet.\nClick Start farming, go and farm, then click Stop farming.")
         return
     end
@@ -266,6 +269,9 @@ local function DrawChrome()
     if not snapshot then
         infoText:SetText("|cffff8040No Auction House snapshot for " .. ns.Bucket()
             .. ".|r Talk to an auctioneer and click Scan Auction.")
+    elseif snapshot.external then
+        infoText:SetText(string.format("Prices: %s  |  cut %g%%  |  %d recipes, %d shown  |  %s",
+            snapshot.external, ns.db.cut * 100, total, #view, ns.HistorySummary()))
     else
         infoText:SetText(string.format("Snapshot: %s%s, %s, %d items priced  |  cut %g%%  |  %d recipes, %d shown  |  %s",
             Age(time() - snapshot.time), snapshot.partial and " (incomplete)" or "",
@@ -373,7 +379,9 @@ local function ShowTooltip(frame)
             GameTooltip:AddDoubleLine("Sold per day, roughly", string.format("%d", math.floor(row.moved + 0.5)), 1, 0.82, 0, 1, 1, 1)
             GameTooltip:AddDoubleLine("Whole market per day", ns.Money(row.profit * row.moved / row.qty), 1, 0.82, 0, 1, 1, 1)
         end
-        GameTooltip:AddLine(row.supply .. " listed. Prices are the lowest listing. Sold per day counts units that left the Auction House between your scans ("
+        local snapshot = ns.Snapshot()
+        GameTooltip:AddLine((snapshot and snapshot.external and (snapshot.external .. " prices; " .. (snapshot.qtyWorks and (row.supply .. " listed when it last saw the item.") or "units listed are not known."))
+            or (row.supply .. " listed. Prices are the lowest listing.")) .. " Sold per day counts units that left the Auction House between your scans ("
             .. ns.HistorySummary() .. "), which includes expired auctions.", 0.6, 0.6, 0.6, true)
     end
     GameTooltip:Show()
@@ -439,6 +447,12 @@ local function CreateWindow()
     end)
     search:HookScript("OnEscapePressed", function(self) self:ClearFocus() end)
     search:HookScript("OnEnterPressed", function(self) self:ClearFocus() end)
+
+    local settingsButton = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
+    settingsButton:SetSize(80, 22)
+    settingsButton:SetPoint("RIGHT", search, "LEFT", -12, 0)
+    settingsButton:SetText("Settings")
+    settingsButton:SetScript("OnClick", function() ns.ToggleSettings() end)
 
     infoText = window:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     infoText:SetPoint("TOPLEFT", SIDEBAR + 6, -40)

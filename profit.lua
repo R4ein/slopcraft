@@ -10,7 +10,10 @@ local MAX_DEPTH = 3   -- how deep "craft the reagent yourself" is followed
 local rows   -- cached result list, nil when stale
 local memo   -- [itemID] = { cost, source } or false, valid for one calculation pass
 
+-- The prices in use: Auctionator's database when that source is chosen and
+-- loaded (see settings.lua), otherwise the last scan of this faction's house.
 function ns.Snapshot()
+    if ns.UsingAuctionator and ns.UsingAuctionator() then return ns.AuctionatorSnapshot() end
     return ns.db.snapshots[ns.Bucket()]
 end
 
@@ -196,6 +199,7 @@ end
 function ns.Invalidate()
     rows = nil
     if ns.RefreshUI then ns.RefreshUI() end
+    if ns.RefreshSettings then ns.RefreshSettings() end
 end
 
 ns.commands.top = function(arg)

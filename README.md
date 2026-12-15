@@ -16,6 +16,8 @@ The addon only reads. It never buys, bids, posts or cancels, and it scans only w
 - **Farm sessions**: record what you farmed and see what each farm is worth per hour at today's prices.
 - **Tooltip prices**: last scanned Auction House price on every item tooltip.
 - **Master Chef** legacy talent support for cooking yields.
+- **Optional Auctionator prices**: if Auctionator is installed, Slopcraft offers to use its price database instead of its own scan.
+- **Minimap button and settings window**: everything the chat commands do, with checkboxes and buttons.
 - No libraries, no dependencies, no network access. Everything stays in your own saved variables file.
 
 ## Install
@@ -29,6 +31,16 @@ By hand: unpack the release zip so that the files end up in `World of Warcraft\_
 1. **Recipes** for every profession are bundled. Optionally open your own profession windows once: that marks which recipes you know (for the "Only recipes I know" filter) and corrects the bundled data with what the game reports.
 2. **Scan.** Talk to an auctioneer and click **Scan Auction** above the Auction House window. Do not search or browse until it reports "scan done": another search cancels the scan and keeps the old snapshot.
 3. **Read.** Click **Crafting Profit** (above the Auction House window, or above any profession window, where it opens on that profession) or type `/sc`. Pick a profession on the left, type in the search box (top right) to filter by item name, click a column header to sort, hover a row The **Vendor (each)** column is what a vendor pays for the product; it turns green when that beats the Auction House after its cut. Hover a row for the reagent breakdown, shift-click a row to link the item.
+
+## Using Auctionator's prices
+
+If Auctionator is installed, Slopcraft asks once whether to use its prices. With that chosen, crafting profit is calculated from Auctionator's database, kept current by Auctionator's own scans, and Slopcraft's Scan Auction button is hidden. Change it any time in the settings window or with `/sc source own|auctionator`.
+
+Auctionator has no official way to tell other addons how many units are listed. Slopcraft reads that from Auctionator's price history where it can (the count from the last day Auctionator saw the item); if your Auctionator version stores it differently, the **Listed** column stays empty and the minimum-supply filter is ignored. Slopcraft adds no tooltip lines of its own while Auctionator is the source. **Sold/day** needs Slopcraft's own scans.
+
+## Minimap button and settings
+
+Left-click the minimap button to open the crafting profit window; right-click it for a menu with **Settings**; drag it to move it around the minimap. The settings window (also `/sc settings`, or the Settings button in the profit window) has every option the chat commands offer. Hide the button there or with `/sc minimap off`.
 
 ## Scan history: "Sold/day"
 
@@ -72,6 +84,10 @@ Rules it follows:
 - `/sc subcraft on|off` – whether a reagent may be costed as crafted
 - `/sc chef auto|off|<percent>` – Master Chef talent (see below); the **Master Chef** button in the window steps through the same settings
 - `/sc debug on|off|clear|<lines>` – log what each scan did (pages, waits, retries, stalls) to chat and to the saved variables file, for tracking down stuck scans
+- `/sc settings` – open the settings window
+- `/sc source own|auctionator` – where prices come from
+- `/sc minimap on|off` – show or hide the minimap button
+- `/sc blocked` – list actions the game blocked, with the addon and function it blamed; `/sc hooks on|off` (then `/reload`) turns off Slopcraft's watch on Auction House searches, to test for clashes with other addons
 - `/sc recipes` – recipe count per profession
 - `/sc probe` – save a dump of what the client API exposes to SavedVariables, for troubleshooting
 
@@ -106,7 +122,7 @@ Regenerate after a patch that changes recipes. Recipes read from an open profess
 
 - World of Warcraft: Forever, client 1.60.1 (Interface 16001). Not tested on any other version of the game.
 - Works in any client language: recipes and prices are matched by ID, item names come from the game. The addon's own text is English only.
-- Standalone. It does not read or need Auctionator, TradeSkillMaster or any other addon.
+- Standalone: it needs no other addon. Auctionator is optional and only used if you choose it as the price source.
 
 ## Is this allowed?
 

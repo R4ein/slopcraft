@@ -312,10 +312,46 @@ local function OnForeignSearch()
         Abort("another Auction House search started. Leave the window alone while scanning, then scan again.")
     end
 end
-if AH and hooksecurefunc then
+-- The watch is installed once at login and cannot be removed again, so the
+-- "/sc hooks off" switch takes effect after a /reload. It exists to test whether
+-- the watch is what another Auction House addon trips over.
+ns.OnReady(function()
+    if ns.db.hooks == false or not (AH and hooksecurefunc) then return end
     for _, name in ipairs({ "SendBrowseQuery", "SearchForFavorites", "SearchForItemKeys" }) do
         if AH[name] then hooksecurefunc(AH, name, OnForeignSearch) end
     end
+end)
+
+ns.commands.hooks = function(arg)
+    if arg == "on" or arg == "off" then
+        ns.db.hooks = arg == "on"
+        ns.Print("Auction House search watch will be " .. arg .. " after /reload.")
+        return
+    end
+    ns.Print("Auction House search watch is " .. (ns.db.hooks == false and "off" or "on")
+        .. ". It cancels a Slopcraft scan when another search starts. Usage: /sc hooks on|off, then /reload")
+end
+
+-- The game names the addon and the function whenever it blocks an action
+-- ("Interface action failed because of an AddOn"). Keep the last few, and say
+-- so in chat while the debug log is on.
+local function OnBlocked(kind, addon, func)
+    local line = string.format("%s %s: addon %s, function %s", date("%H:%M:%S"), kind, tostring(addon), tostring(func))
+    if ns.db then
+        ns.db.blocked = ns.db.blocked or {}
+        table.insert(ns.db.blocked, line)
+        while #ns.db.blocked > 20 do table.remove(ns.db.blocked, 1) end
+        if ns.db.debug then ns.Print("the game blocked an action - " .. line) end
+    end
+    Log("BLOCKED: %s", line)
+end
+ns.On("ADDON_ACTION_BLOCKED", function(addon, func) OnBlocked("blocked", addon, func) end)
+ns.On("ADDON_ACTION_FORBIDDEN", function(addon, func) OnBlocked("forbidden", addon, func) end)
+
+ns.commands.blocked = function()
+    local list = ns.db.blocked or {}
+    ns.Print(#list .. " blocked actions recorded" .. (#list > 0 and ":" or "."))
+    for _, line in ipairs(list) do print("  " .. line) end
 end
 
 ns.commands.scan = function(arg)
@@ -381,6 +417,11 @@ local function CreateButtons()
     openButton:SetPoint("RIGHT", scanButton, "LEFT", -4, 0)
 end
 
+-- With Auctionator as the price source there is nothing for our own scan to do.
+function ns.UpdateScanButton()
+    if scanButton then scanButton:SetShown(ahOpen and not (ns.UsingAuctionator and ns.UsingAuctionator())) end
+end
+
 -- The Auction House window is created on demand and may not exist yet when the
 -- first show event reaches us, so placement is re-checked on every open.
 local function PlaceButtons()
@@ -397,8 +438,8 @@ local function PlaceButtons()
         scanButton:ClearAllPoints()
         scanButton:SetPoint("TOP", UIParent, "TOP", 70, -40)
     end
-    scanButton:Show()
     openButton:Show()
+    ns.UpdateScanButton()
 end
 
 ns.On("AUCTION_HOUSE_SHOW", function()

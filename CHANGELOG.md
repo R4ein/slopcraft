@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- Auctionator can be used as the price source instead of Slopcraft's own scan; Slopcraft asks once when Auctionator is installed.
+- Minimap button: left-click opens the crafting profit window, right-click opens a menu with Settings.
+- Settings window with every option the chat commands offer.
+- With Auctionator as the source, units listed are read from its price history where available.
+- Settings button in the crafting profit window.
+- New commands: `/sc settings`, `/sc source`, `/sc minimap`, plus `/sc blocked` and `/sc hooks` for tracking down clashes with other addons.
+
 ## 0.1.2
 
 - Packaging for CurseForge: changelog, licence notes, addon list icon and metadata.
